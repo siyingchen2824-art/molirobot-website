@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MagicPet OS — 莫离陪伴</title>
+  <meta name="description" content="莫离陪伴（上海）机器人有限公司 — 情感计算与具身智能深度融合，打造有温度、会成长的情感陪伴新物种。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+      --gray-100: #f5f5f7;
+      --gray-200: #e8e8ed;
+      --gray-400: #86868b;
+      --gray-600: #515154;
+      --gray-800: #1d1d1f;
+      --accent: #e8c97e;
+      --accent-dark: #b8963e;
+      --gradient-hero: linear-gradient(160deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%);
+      --font-en: 'Inter', sans-serif;
+      --font-cn: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      --nav-h: 64px;
+    }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-cn);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.3s;
+    }
+    .nav-logo {
+      font-family: var(--font-en);
+      font-weight: 600;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      color: var(--white);
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links {
+      display: flex; gap: 36px; list-style: none;
+    }
+    .nav-links a {
+      font-size: 14px; font-weight: 400;
+      color: rgba(255,255,255,0.75);
+      transition: color 0.2s;
+      letter-spacing: 0.02em;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      padding: 8px 20px;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 100px;
+      font-size: 13px;
+      color: var(--white);
+      transition: all 0.2s;
+    }
+    .nav-cta:hover {
+      background: var(--white);
+      color: var(--black);
+    }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 24px; height: 1.5px; background: #fff; border-radius: 2px; transition: 0.3s; }
+
+    /* ===== HERO ===== */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+      overflow: hidden;
+      background: var(--gradient-hero);
+    }
+    .hero-bg-blur {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .hero-blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(120px); opacity: 0.25;
+    }
+    .blob-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, #e8c97e, transparent 70%);
+      top: -100px; left: -200px;
+      animation: floatBlob 12s ease-in-out infinite alternate;
+    }
+    .blob-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #7e9ee8, transparent 70%);
+      bottom: -50px; right: -150px;
+      animation: floatBlob 15s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes floatBlob {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(60px, 40px) scale(1.1); }
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-en);
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .hero-title {
+      font-family: var(--font-en);
+      font-size: clamp(52px, 8vw, 96px);
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 0%, #c8c8d0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.35s forwards;
+    }
+    .hero-title-cn {
+      font-size: clamp(20px, 3vw, 32px);
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s forwards;
+    }
+    .hero-sub {
+      max-width: 620px;
+      font-size: 17px; font-weight: 300;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.8;
+      margin-bottom: 56px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.65s forwards;
+    }
+    .hero-actions {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s forwards;
+    }
+    .btn-primary {
+      padding: 14px 36px;
+      background: var(--white);
+      color: var(--black);
+      border-radius: 100px;
+      font-size: 15px; font-weight: 500;
+      transition: all 0.25s;
+    }
+    .btn-primary:hover { background: var(--gray-200); transform: scale(1.03); }
+    .btn-outline {
+      padding: 14px 36px;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 100px;
+      font-size: 15px; font-weight: 400;
+      color: var(--white);
+      transition: all 0.25s;
+    }
+    .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.08); }
+
+    .hero-scroll-hint {
+      position: absolute; bottom: 36px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0; animation: fadeUp 0.8s 1.2s forwards;
+    }
+    .hero-scroll-hint span { font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.35); text-transform: uppercase; }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+      animation: scrollDrop 2s ease-in-out infinite;
+    }
+    @keyframes scrollDrop {
+      0%,100% { transform: scaleY(1); opacity: 0.6; }
+      50% { transform: scaleY(0.5); opacity: 1; }
+    }
+
+    /* hero product image */
+    .hero-image-wrap {
+      width: 100%; max-width: 900px;
+      margin: 64px auto 0;
+      opacity: 0;
+      animation: fadeUp 1s 0.9s forwards;
+      position: relative;
+    }
+    .hero-image-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0; height: 180px;
+      background: linear-gradient(to top, #0a0a0a, transparent);
+      pointer-events: none;
+    }
+    .hero-image-wrap img {
+      width: 100%; border-radius: 24px;
+      object-fit: cover;
+      filter: brightness(0.9) saturate(1.1);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== SECTION COMMON ===== */
+    section { position: relative; }
+    .section-inner { max-width: 1080px; margin: 0 auto; padding: 100px 24px; }
+    .section-label {
+      font-family: var(--font-en);
+      font-size: 11px; font-weight: 500; letter-spacing: 0.18em;
+      color: var(--accent); text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 600; line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+      color: var(--white);
+    }
+    .section-sub {
+      font-size: 17px; font-weight: 300;
+      color: var(--gray-400);
+      max-width: 580px;
+      line-height: 1.8;
+    }
+    .divider { width: 100%; height: 1px; background: rgba(255,255,255,0.08); }
+
+    /* ===== INTRO STRIP ===== */
+    #intro { background: var(--gray-100); }
+    #intro .section-inner { padding: 80px 24px; }
+    #intro .section-title { color: var(--gray-800); }
+    #intro .section-sub { color: var(--gray-600); }
+    #intro .section-label { color: var(--accent-dark); }
+    .intro-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: center; margin-top: 56px;
+    }
+    .intro-text h3 {
+      font-size: 22px; font-weight: 500;
+      color: var(--gray-800); margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    .intro-text p { font-size: 16px; color: var(--gray-600); line-height: 1.8; margin-bottom: 14px; }
+    .intro-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .tag {
+      padding: 6px 16px;
+      border: 1px solid rgba(0,0,0,0.15);
+      border-radius: 100px;
+      font-size: 13px; font-weight: 400;
+      color: var(--gray-600);
+    }
+    .intro-img { border-radius: 20px; overflow: hidden; }
+    .intro-img img { width: 100%; height: 380px; object-fit: cover; }
+
+    /* ===== PRODUCT SHOWCASE ===== */
+    #products { background: var(--black); }
+    .products-header { margin-bottom: 64px; }
+    .products-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .product-card {
+      position: relative; overflow: hidden;
+      aspect-ratio: 3/4;
+      background: #111;
+      cursor: pointer;
+    }
+    .product-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      filter: brightness(0.75);
+    }
+    .product-card:hover img { transform: scale(1.06); filter: brightness(0.9); }
+    .product-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 55%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 28px;
+      transition: opacity 0.3s;
+    }
+    .product-card-tag {
+      font-family: var(--font-en);
+      font-size: 10px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .product-card h3 { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
+    .product-card p { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+
+    /* wide card */
+    .product-card.wide { grid-column: span 2; aspect-ratio: 16/9; }
+
+    /* ===== FEATURES ===== */
+    #features { background: #080808; }
+    .features-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; margin-bottom: 80px; }
+    .features-img { border-radius: 20px; overflow: hidden; position: relative; }
+    .features-img img { width: 100%; height: 440px; object-fit: cover; }
+    .features-img::after {
+      content: ''; position: absolute; inset: 0;
+      border-radius: 20px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+    .features-list { display: flex; flex-direction: column; gap: 0; }
+    .feature-item {
+      padding: 24px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: flex; gap: 20px; align-items: flex-start;
+      transition: background 0.2s;
+    }
+    .feature-item:first-child { border-top: 1px solid rgba(255,255,255,0.07); }
+    .feature-num {
+      font-family: var(--font-en);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+      color: var(--accent); min-width: 28px; padding-top: 2px;
+    }
+    .feature-body h4 { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+    .feature-body p { font-size: 14px; color: var(--gray-400); line-height: 1.7; }
+
+    /* features table */
+    .features-table-wrap { margin-top: 64px; }
+    .features-table-title { font-size: 22px; font-weight: 500; margin-bottom: 32px; }
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: 14px;
+    }
+    thead tr { border-bottom: 1px solid rgba(255,255,255,0.12); }
+    thead th {
+      text-align: left; padding: 12px 16px;
+      font-weight: 500; color: var(--gray-400);
+      font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    tbody tr { border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.15s; }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+    tbody td { padding: 14px 16px; color: rgba(255,255,255,0.8); vertical-align: top; }
+    td:first-child { color: var(--gray-400); font-size: 13px; white-space: nowrap; }
+    .badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 100px; font-size: 11px; font-weight: 500;
+      background: rgba(232,201,126,0.12); color: var(--accent);
+      border: 1px solid rgba(232,201,126,0.25);
+      white-space: nowrap;
+    }
+
+    /* ===== TECH ===== */
+    #tech { background: var(--black); }
+    .tech-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .tech-img { border-radius: 20px; overflow: hidden; }
+    .tech-img img { width: 100%; height: 420px; object-fit: cover; border-radius: 20px; }
+    .tech-content .section-sub { margin-bottom: 40px; max-width: 100%; }
+    .tech-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; }
+    .pill {
+      padding: 8px 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 100px; font-size: 13px;
+      color: rgba(255,255,255,0.7);
+      transition: all 0.2s;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--accent); }
+    .tech-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .stat-item { text-align: center; padding: 24px; background: rgba(255,255,255,0.03); border-radius: 16px; border: 1px solid rgba(255,255,255,0.06); }
+    .stat-num {
+      font-family: var(--font-en);
+      font-size: 36px; font-weight: 700;
+      color: var(--white); line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-num sup { font-size: 16px; vertical-align: super; }
+    .stat-label { font-size: 12px; color: var(--gray-400); letter-spacing: 0.05em; }
+
+    /* ===== COLLAB / IP ===== */
+    #collab { background: #050505; }
+    .collab-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .collab-img { border-radius: 20px; overflow: hidden; order: 2; }
+    .collab-img img { width: 100%; height: 420px; object-fit: cover; }
+    .collab-content { order: 1; }
+    .collab-partners { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+    .partner-chip {
+      padding: 10px 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      font-size: 14px; color: rgba(255,255,255,0.7);
+      transition: all 0.2s;
+    }
+    .partner-chip:hover { border-color: var(--accent); color: var(--white); }
+
+    /* ===== MEDIA ===== */
+    #media { background: var(--gray-100); }
+    #media .section-title { color: var(--gray-800); }
+    #media .section-sub { color: var(--gray-600); }
+    #media .section-label { color: var(--accent-dark); }
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px; margin-top: 48px;
+    }
+    .media-card {
+      border-radius: 16px; overflow: hidden;
+      background: var(--white);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .media-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+    .media-card img { width: 100%; height: 180px; object-fit: cover; }
+    .media-card-body { padding: 16px; }
+    .media-card-body p { font-size: 13px; color: var(--gray-600); line-height: 1.5; }
+    .media-card.wide { grid-column: span 2; }
+    .media-card.wide img { height: 240px; }
+
+    /* ===== TEAM ===== */
+    #team { background: var(--black); }
+    .team-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px; margin-top: 56px;
+    }
+    .team-photo {
+      overflow: hidden; aspect-ratio: 4/3;
+    }
+    .team-photo img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: grayscale(20%);
+      transition: transform 0.6s, filter 0.4s;
+    }
+    .team-photo:hover img { transform: scale(1.04); filter: grayscale(0%); }
+    .team-info { margin-top: 48px; display: grid; grid-template-columns: 1fr 2fr; gap: 48px; align-items: start; }
+    .team-numbers { display: flex; flex-direction: column; gap: 32px; }
+    .tn-item .tn-val {
+      font-family: var(--font-en);
+      font-size: 48px; font-weight: 700;
+      color: var(--white); line-height: 1;
+    }
+    .tn-item .tn-label { font-size: 14px; color: var(--gray-400); margin-top: 6px; }
+    .team-description { font-size: 16px; color: var(--gray-400); line-height: 1.9; }
+
+    /* ===== CTA ===== */
+    #cta {
+      background: linear-gradient(135deg, #0d0d0d 0%, #1a1a2e 50%, #0d0d0d 100%);
+      text-align: center;
+    }
+    #cta .section-inner { padding: 120px 24px; }
+    #cta .section-title { font-size: clamp(32px, 5vw, 60px); margin-bottom: 24px; }
+    #cta .section-sub { margin: 0 auto 48px; font-size: 18px; }
+    .cta-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .contact-info { margin-top: 48px; display: flex; gap: 48px; justify-content: center; flex-wrap: wrap; }
+    .ci-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .ci-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-400); }
+    .ci-val { font-size: 15px; color: rgba(255,255,255,0.8); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #000;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding: 40px 48px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-logo {
+      font-family: var(--font-en); font-size: 15px;
+      font-weight: 600; letter-spacing: 0.04em;
+    }
+    .footer-logo span { color: var(--accent); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 13px; color: var(--gray-400); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--white); }
+    .footer-copy { font-size: 12px; color: var(--gray-600); }
+
+    /* ===== SCROLL REVEAL ===== */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ===== MOBILE ===== */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .section-inner { padding: 64px 20px; }
+      .intro-grid, .features-intro, .tech-layout, .collab-layout, .team-info { grid-template-columns: 1fr; }
+      .collab-img { order: 1; }
+      .collab-content { order: 2; }
+      .products-grid { grid-template-columns: 1fr; }
+      .product-card.wide { grid-column: span 1; aspect-ratio: 4/3; }
+      .media-grid { grid-template-columns: 1fr 1fr; }
+      .media-card.wide { grid-column: span 2; }
+      .team-strip { grid-template-columns: 1fr; }
+      footer { flex-direction: column; align-items: flex-start; padding: 32px 20px; }
+      .tech-stats { grid-template-columns: repeat(3,1fr); }
+      .hero-title { letter-spacing: -0.02em; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav id="navbar">
+  <div class="nav-logo">Magic<span>Pet</span>OS</div>
+  <ul class="nav-links">
+    <li><a href="#intro">关于我们</a></li>
+    <li><a href="#products">产品形态</a></li>
+    <li><a href="#features">功能特性</a></li>
+    <li><a href="#tech">技术架构</a></li>
+    <li><a href="#collab">IP合作</a></li>
+    <li><a href="#media">媒体报道</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">联系合作</a>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="hero-bg-blur">
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+  </div>
+  <div class="hero-eyebrow">Emotional Intelligence × Embodied AI</div>
+  <h1 class="hero-title">MagicPet OS</h1>
+  <div class="hero-title-cn">让陪伴有温度，让智能会成长</div>
+  <p class="hero-sub">莫离陪伴（上海）机器人有限公司，由复旦大学跨领域精英团队打造，深耕情感计算与具身智能深度融合，开创人机共情新纪元。</p>
+  <div class="hero-actions">
+    <a href="#products" class="btn-primary">探索产品</a>
+    <a href="#cta" class="btn-outline">洽谈合作</a>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ===== INTRO ===== -->
+<section id="intro">
+  <div class="section-inner">
+    <div class="section-label reveal">About Us</div>
+    <h2 class="section-title reveal">突破传统边界<br/>创造有温度的新物种</h2>
+    <div class="intro-grid">
+      <div class="intro-text reveal">
+        <h3>复旦大学精英团队，端到端全链路技术能力</h3>
+        <p>公司由复旦大学信息工程、人工智能及管理学科精英组成跨领域核心团队，拥有AI陪伴硬件端到端全链路技术开发能力。获复旦大学资深导师团深度指导，并得到上海市、湖南省大学生创业基金双重支持。</p>
+        <p>联合团队现有成员15人，其中技术研发人员10人，聚焦算法研发、硬件设计、产品工程与用户体验，形成高效闭环研发体系。</p>
+        <p>上海办公室位于复旦邯郸校区复虹青创园，长沙办公室坐落于开福区马栏山马驹计划基地，立足沪湘两地科创生态。</p>
+        <div class="intro-tags">
+          <span class="tag">情感计算</span>
+          <span class="tag">具身智能</span>
+          <span class="tag">RAG长记忆</span>
+          <span class="tag">AI宠物成长</span>
+          <span class="tag">声纹识别</span>
+          <span class="tag">情绪感知</span>
+        </div>
+      </div>
+      <div class="intro-img reveal reveal-delay-2">
+        <img src="assets/p2_Im7.jpg" alt="莫离陪伴团队" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== PRODUCTS ===== -->
+<section id="products">
+  <div class="section-inner">
+    <div class="products-header">
+      <div class="section-label reveal">Product Line</div>
+      <h2 class="section-title reveal">五种产品形态<br/>满足多元合作需求</h2>
+      <p class="section-sub reveal">从轻量对话到全感官互动，从IP授权到二次开发，MagicPet OS提供灵活的产品定制方案。</p>
+    </div>
+    <div class="products-grid">
+      <!-- 会动版 -->
+      <div class="product-card reveal">
+        <img src="assets/p4_Im33.jpg" alt="会动版" onerror="this.style.background='#1a1a1a';this.src=''" />
+        <div class="product-card-overlay">
+          <div class="product-card-tag">Option 01</div>
+          <h3>会动版</h3>
+          <p>触觉反馈 + AI机芯，根据IP形象开发不同动作，深度还原IP性格。</p>
+        </div>
+      </div>
+      <!-- 对话版 -->
+      <div class="product-card reveal reveal-delay-1">
+        <img src="assets/p2_Im9.jpg" alt="对话版" onerror="this.style.background='#1a1a1a';this.src=''" />
+        <div class="product-card-overlay">
+          <div class="product-card-tag">Option 02</div>
+          <h3>对话版本</h3>
+          <p>语音交互 + 知识库适配，专属IP人设，让玩偶真正"懂你"。</p>
+        </div>
+      </div>
+      <!-- 叠加版 -->
+      <div class="product-card reveal reveal-delay-2">
+        <img src="assets/p2_Im17.jpg" alt="综合版" onerror="this.style.background='#1a1a1a';this.src=''" />
+        <div class="product-card-overlay">
+          <div class="product-card-tag">Option 03</div>
+          <h3>综合叠加版</h3>
+          <p>会动 × 对话功能完整融合，触觉反馈 + 语音 + 动作三位一体。</p>
+        </div>
+      </div>
+      <!-- 眼睛屏幕版 wide -->
+      <div class="product-card wide reveal">
+        <img src="assets/p5_Im37.jpg" alt="眼睛屏幕交互版" onerror="this.style.background='#1a1a1a';this.src=''" />
+        <div class="product-card-overlay">
+          <div class="product-card-tag">Option 04</div>
+          <h3>眼睛 / 屏幕交互模块版</h3>
+          <p>带眼神追踪与表情屏幕，人脸到哪眼到哪，动态情绪表达更生动真实。</p>
+        </div>
+      </div>
+      <!-- 机器人二次开发 -->
+      <div class="product-card reveal reveal-delay-2">
+        <img src="assets/p6_Im42.jpg" alt="机器人二次开发" onerror="this.style.background='#1a1a1a';this.src=''" />
+        <div class="product-card-overlay">
+          <div class="product-card-tag">Option 05</div>
+          <h3>机器人二次开发</h3>
+          <p>基于成熟机器人平台进行二次开发，适配不同语种与语料库，快速落地。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== FEATURES ===== -->
+<section id="features">
+  <div class="section-inner">
+    <div class="features-intro">
+      <div class="features-img reveal">
+        <img src="assets/p5_Im36.jpg" alt="产品特性" />
+      </div>
+      <div>
+        <div class="section-label reveal">Core Features</div>
+        <h2 class="section-title reveal">硬件 × App<br/>20+ 沉浸体验</h2>
+        <p class="section-sub reveal">仿生心跳、36°C体温、眼神追踪、情绪疗愈……每一个细节都在拉近人与智能体的情感距离。</p>
+        <div class="features-list">
+          <div class="feature-item reveal">
+            <span class="feature-num">01</span>
+            <div class="feature-body">
+              <h4>仿生生命感知</h4>
+              <p>胸口轻微起伏仿生心跳，36℃恒温冬天暖手，真实生命感随亲密度升高。</p>
+            </div>
+          </div>
+          <div class="feature-item reveal reveal-delay-1">
+            <span class="feature-num">02</span>
+            <div class="feature-body">
+              <h4>全身动觉响应</h4>
+              <p>拍头、摸背、捏手 → 即时震动 + 叫声 + 表情，点头摇手抖脚同步语音。</p>
+            </div>
+          </div>
+          <div class="feature-item reveal reveal-delay-2">
+            <span class="feature-num">03</span>
+            <div class="feature-body">
+              <h4>情绪记忆系统</h4>
+              <p>长期记忆模型 + RAG检索，声纹识别自动切换专属称呼，越用越懂你。</p>
+            </div>
+          </div>
+          <div class="feature-item reveal reveal-delay-3">
+            <span class="feature-num">04</span>
+            <div class="feature-body">
+              <h4>社交连接网络</h4>
+              <p>碰一碰好友 30秒破冰，附近遇见同好，语音日记自动生成时间轴图文。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- features table -->
+    <div class="features-table-wrap reveal">
+      <div class="features-table-title">完整功能矩阵</div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>App 端功能</th>
+              <th>硬件端功能</th>
+              <th>用户价值</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>碰一碰好友</td><td>灯光 + 叫声 → App弹窗加好友</td><td><span class="badge">30s破冰</span></td></tr>
+            <tr><td>2</td><td>附近遇见</td><td>地图实时显示周围同好</td><td><span class="badge">同好偶遇</span></td></tr>
+            <tr><td>3</td><td>语音日记</td><td>语音拾音 → 自动生成时间轴</td><td><span class="badge">随身情绪速记</span></td></tr>
+            <tr><td>4</td><td>情绪日历</td><td>情绪识别</td><td><span class="badge">一眼看懂心情</span></td></tr>
+            <tr><td>5</td><td>亲密度成长墙</td><td>5颗心形灯逐级点亮</td><td><span class="badge">情感养成</span></td></tr>
+            <tr><td>6</td><td>声纹家庭圈</td><td>声纹识人，自动切换称呼</td><td><span class="badge">熟人专属</span></td></tr>
+            <tr><td>7</td><td>角色语音库</td><td>IP语言交互 + 彩蛋</td><td><span class="badge">加固IP形象</span></td></tr>
+            <tr><td>8</td><td>情绪疗愈面板</td><td>玩偶鼓励语 + 表情 + 动作</td><td><span class="badge">低气压回血</span></td></tr>
+            <tr><td>9</td><td>远程控制</td><td>手机遥控点头比心</td><td><span class="badge">远程卖萌</span></td></tr>
+            <tr><td>10</td><td>固件OTA</td><td>夜间静默升级，醒来新动作</td><td><span class="badge">常新体验</span></td></tr>
+            <tr><td>11</td><td>智能家居中控</td><td>一句话控全屋</td><td><span class="badge">场景联动</span></td></tr>
+            <tr><td>12</td><td>穿戴设备直连</td><td>心率异常语音提醒</td><td><span class="badge">24h健康管家</span></td></tr>
+            <tr><td>13</td><td>隐私合规中心</td><td>物理滑块关闭摄像头/麦克风</td><td><span class="badge">安心模式</span></td></tr>
+            <tr><td>14</td><td>—</td><td>仿生心跳 + 36℃恒温</td><td><span class="badge">真实生命感</span></td></tr>
+            <tr><td>15</td><td>—</td><td>眼神追踪，人脸到哪眼到哪</td><td><span class="badge">眼里只有你</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== TECH ===== -->
+<section id="tech">
+  <div class="section-inner">
+    <div class="tech-layout">
+      <div>
+        <div class="section-label reveal">Technology</div>
+        <h2 class="section-title reveal">端到端<br/>情感 AI 技术栈</h2>
+        <p class="section-sub reveal">自研情绪感知系统与RAG长期记忆引擎，结合AI宠物成长模型，打造真正理解用户的智能体。</p>
+        <div class="tech-pills reveal">
+          <span class="pill">情绪感知系统</span>
+          <span class="pill">RAG 长期记忆</span>
+          <span class="pill">AI 宠物成长</span>
+          <span class="pill">基本性格体系</span>
+          <span class="pill">行为逻辑系统</span>
+          <span class="pill">提示词优化</span>
+          <span class="pill">TTS 模块</span>
+          <span class="pill">声纹识别</span>
+          <span class="pill">眼神追踪</span>
+          <span class="pill">OTA 升级</span>
+        </div>
+        <div class="tech-stats reveal reveal-delay-2">
+          <div class="stat-item">
+            <div class="stat-num">15<sup>+</sup></div>
+            <div class="stat-label">团队成员</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">10<sup>+</sup></div>
+            <div class="stat-label">技术研发人员</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">20<sup>+</sup></div>
+            <div class="stat-label">核心功能模块</div>
+          </div>
+        </div>
+      </div>
+      <div class="tech-img reveal reveal-delay-2">
+        <img src="assets/p8_Im44.png" alt="技术架构" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== COLLAB ===== -->
+<section id="collab">
+  <div class="section-inner">
+    <div class="collab-layout">
+      <div class="collab-content">
+        <div class="section-label reveal">IP Collaboration</div>
+        <h2 class="section-title reveal">跨界 IP 合作<br/>赋能品牌价值</h2>
+        <p class="section-sub reveal">MagicPet OS 提供完整的IP人设适配与语料定制方案，助力品牌方快速打造专属情感陪伴产品。</p>
+        <div class="collab-partners reveal reveal-delay-2">
+          <span class="partner-chip">偶遇山海经</span>
+          <span class="partner-chip">上海森宇文化</span>
+          <span class="partner-chip">三特索道</span>
+          <span class="partner-chip">PINY 潮玩</span>
+          <span class="partner-chip">+ 更多合作中</span>
+        </div>
+      </div>
+      <div class="collab-img reveal reveal-delay-1">
+        <img src="assets/p7_Im43.jpg" alt="IP合作案例" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== MEDIA ===== -->
+<section id="media">
+  <div class="section-inner">
+    <div class="section-label reveal">Media Coverage</div>
+    <h2 class="section-title reveal">主流媒体广泛关注</h2>
+    <p class="section-sub reveal">上海电视台、上海广播电视台、湖南卫视等多家主流媒体专题报道，品牌影响力持续提升。</p>
+    <div class="media-grid">
+      <div class="media-card wide reveal">
+        <img src="assets/p10_Im69.jpg" alt="媒体报道1" />
+        <div class="media-card-body"><p>上海电视台 · 专题报道</p></div>
+      </div>
+      <div class="media-card reveal reveal-delay-1">
+        <img src="assets/p10_Im67.jpg" alt="媒体报道2" />
+        <div class="media-card-body"><p>湖南卫视 · 创业报道</p></div>
+      </div>
+      <div class="media-card reveal reveal-delay-2">
+        <img src="assets/p10_Im68.jpg" alt="媒体报道3" />
+        <div class="media-card-body"><p>上海广播电视台</p></div>
+      </div>
+      <div class="media-card reveal">
+        <img src="assets/p10_Im74.jpg" alt="媒体报道4" />
+        <div class="media-card-body"><p>媒体专题报道</p></div>
+      </div>
+      <div class="media-card reveal reveal-delay-1">
+        <img src="assets/p10_Im75.jpg" alt="媒体报道5" />
+        <div class="media-card-body"><p>创业媒体报道</p></div>
+      </div>
+      <div class="media-card reveal reveal-delay-2">
+        <img src="assets/p10_Im70.jpg" alt="媒体报道6" />
+        <div class="media-card-body"><p>行业媒体关注</p></div>
+      </div>
+    </div>
+    <div style="margin-top:40px;display:flex;gap:24px;flex-wrap:wrap;" class="reveal">
+      <div style="padding:16px 28px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+        <div style="font-size:12px;color:#86868b;margin-bottom:4px;">已获支持</div>
+        <div style="font-size:14px;color:#1d1d1f;font-weight:500;">上海市大学生创业基金</div>
+      </div>
+      <div style="padding:16px 28px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+        <div style="font-size:12px;color:#86868b;margin-bottom:4px;">已获支持</div>
+        <div style="font-size:14px;color:#1d1d1f;font-weight:500;">湖南省大学生创业基金</div>
+      </div>
+      <div style="padding:16px 28px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+        <div style="font-size:12px;color:#86868b;margin-bottom:4px;">导师支持</div>
+        <div style="font-size:14px;color:#1d1d1f;font-weight:500;">复旦大学资深导师团</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== TEAM ===== -->
+<section id="team">
+  <div class="section-inner">
+    <div class="section-label reveal">Our Team</div>
+    <h2 class="section-title reveal">复旦大学跨领域<br/>精英核心团队</h2>
+    <div class="team-strip">
+      <div class="team-photo reveal">
+        <img src="assets/p2_Im9.jpg" alt="团队" />
+      </div>
+      <div class="team-photo reveal reveal-delay-1">
+        <img src="assets/p2_Im17.jpg" alt="团队" />
+      </div>
+      <div class="team-photo reveal reveal-delay-2">
+        <img src="assets/p2_Im7.jpg" alt="团队" />
+      </div>
+    </div>
+    <div class="team-info">
+      <div class="team-numbers reveal">
+        <div class="tn-item">
+          <div class="tn-val">15</div>
+          <div class="tn-label">团队成员</div>
+        </div>
+        <div class="tn-item">
+          <div class="tn-val">10</div>
+          <div class="tn-label">技术研发人员</div>
+        </div>
+        <div class="tn-item">
+          <div class="tn-val">2</div>
+          <div class="tn-label">城市办公阵地<br/>（上海·长沙）</div>
+        </div>
+      </div>
+      <div class="team-description reveal reveal-delay-2">
+        <p>莫离陪伴（上海）机器人有限公司，核心团队覆盖信息工程、人工智能及管理学科，形成技术研发、硬件设计、产品工程与用户体验的高效闭环。</p>
+        <br/>
+        <p>上海办公室位于复旦邯郸校区复虹青创园；长沙办公室坐落于开福区马栏山马驹计划基地。立足沪湘两地科创生态，协同推进技术落地与市场拓展。</p>
+        <br/>
+        <p>项目成果与创业实践获上海电视台、湖南卫视等多家主流媒体专题报道，品牌影响力与行业认可度持续提升。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== CTA ===== -->
+<section id="cta">
+  <div class="section-inner">
+    <div class="section-label reveal">Get in Touch</div>
+    <h2 class="section-title reveal">期待与您携手<br/>共创情感陪伴新纪元</h2>
+    <p class="section-sub reveal">无论您是品牌方、IP持有人、渠道合作伙伴，还是有意向的投资人，我们随时欢迎您的到来。</p>
+    <div class="cta-actions reveal">
+      <a href="mailto:contact@moliai.com" class="btn-primary">发送合作邮件</a>
+      <a href="#products" class="btn-outline">查看产品方案</a>
+    </div>
+    <div class="contact-info reveal reveal-delay-2">
+      <div class="ci-item">
+        <span class="ci-label">公司</span>
+        <span class="ci-val">莫离陪伴（上海）机器人有限公司</span>
+      </div>
+      <div class="ci-item">
+        <span class="ci-label">上海办公室</span>
+        <span class="ci-val">复旦邯郸校区复虹青创园</span>
+      </div>
+      <div class="ci-item">
+        <span class="ci-label">长沙办公室</span>
+        <span class="ci-val">开福区马栏山马驹计划基地</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-logo">Magic<span>Pet</span>OS · 莫离陪伴</div>
+  <div class="footer-links">
+    <a href="#intro">关于</a>
+    <a href="#products">产品</a>
+    <a href="#tech">技术</a>
+    <a href="#collab">合作</a>
+    <a href="#cta">联系</a>
+  </div>
+  <div class="footer-copy">© 2026 莫离陪伴（上海）机器人有限公司. All rights reserved.</div>
+</footer>
+
+<script>
+  // ===== Scroll Reveal =====
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ===== Nav scroll effect =====
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 40) {
+      navbar.style.background = 'rgba(0,0,0,0.92)';
+    } else {
+      navbar.style.background = 'rgba(0,0,0,0.72)';
+    }
+  });
+
+  // ===== Mobile hamburger (basic toggle) =====
+  document.getElementById('hamburger').addEventListener('click', () => {
+    const links = document.querySelector('.nav-links');
+    if (links.style.display === 'flex') {
+      links.style.display = 'none';
+    } else {
+      links.style.display = 'flex';
+      links.style.flexDirection = 'column';
+      links.style.position = 'fixed';
+      links.style.top = '64px';
+      links.style.left = '0';
+      links.style.right = '0';
+      links.style.background = 'rgba(0,0,0,0.97)';
+      links.style.padding = '20px 24px 32px';
+      links.style.gap = '20px';
+    }
+  });
+
+  // close mobile menu on link click
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => {
+      const links = document.querySelector('.nav-links');
+      links.style.display = 'none';
+    });
+  });
+</script>
+</body>
+</html>
